@@ -152,6 +152,7 @@ img{max-width:100%; display:block;}
       <a class="nav-tab" data-tab="prayer-testimony-oversight"><span class="ic">🙏</span> Prayer &amp; Testimonies</a>
       <a class="nav-tab" data-tab="bible-college"><span class="ic">🎓</span> Bible College</a>
       <a class="nav-tab" data-tab="church-ops"><span class="ic">✓</span> Church Operation</a>
+      <a class="nav-tab" data-tab="branches"><span class="ic">🏢</span> Branches</a>
       <a class="nav-tab" data-tab="members"><span class="ic">👥</span> Members Info</a>
       <a class="nav-tab" data-tab="leadership"><span class="ic">👑</span> Leadership Roles</a>
       <a class="nav-tab" data-tab="treasury-oversight"><span class="ic">💰</span> Treasury Oversight</a>
@@ -272,6 +273,13 @@ img{max-width:100%; display:block;}
                 <option value="youth">Youth (18–45)</option>
                 <option value="men">Men</option>
               </select>
+            </div>
+            <div class="form-group">
+              <label>Limit to Branch</label>
+              <select id="notification-branch">
+                <option value="">🌍 All Branches</option>
+              </select>
+              <div style="font-size:0.8rem; color:#999; margin-top:6px;">Only members of the chosen branch will receive this notification.</div>
             </div>
             <button type="submit" class="btn btn-primary">Send Notification</button>
             <div id="admin-notify-status" style="margin-top:16px; color:#666;"></div>
@@ -459,6 +467,64 @@ img{max-width:100%; display:block;}
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- TAB: BRANCHES -->
+      <div id="branches-tab" class="tab-content">
+        <div class="page-head">
+          <span class="mono" style="color:var(--coral);">Administration</span>
+          <h1>🏢 Branch Management</h1>
+          <p>Create and manage WSA branches. Members choose their branch when registering.</p>
+        </div>
+
+        <div class="card">
+          <h2>Add a New Branch</h2>
+          <form id="branch-form">
+            <div class="form-group">
+              <label>Branch Name *</label>
+              <input type="text" id="branch-name" placeholder="e.g. WSA Mbeya" required>
+            </div>
+            <div class="form-group">
+              <label>City *</label>
+              <input type="text" id="branch-city" placeholder="e.g. Mbeya" required>
+              <div style="font-size:0.8rem; color:#999; margin-top:6px;">One branch per city. This is what members see when picking their branch.</div>
+            </div>
+            <div class="form-group">
+              <label>Region</label>
+              <input type="text" id="branch-region" placeholder="e.g. Mbeya Region">
+            </div>
+            <div class="form-group">
+              <label>Country</label>
+              <input type="text" id="branch-country" value="Tanzania">
+            </div>
+            <div class="form-group">
+              <label>Branch Pastor Name</label>
+              <input type="text" id="branch-pastor-name" placeholder="Optional">
+            </div>
+            <div class="form-group">
+              <label>Branch Pastor Phone</label>
+              <input type="text" id="branch-pastor-phone" placeholder="Optional">
+            </div>
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:400;">
+                <input type="checkbox" id="branch-is-hq"> This is the Headquarters branch
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Add Branch</button>
+            <div id="branch-status" style="margin-top:12px;"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>All Branches</h2>
+          <div id="branches-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Members Without a Branch</h2>
+          <p style="font-size:0.88rem; color:#666; margin-bottom:14px;">These members registered before branches existed, or picked "my branch isn't listed". Assign each one to a branch.</p>
+          <div id="unassigned-members-list"></div>
         </div>
       </div>
 
@@ -667,6 +733,13 @@ img{max-width:100%; display:block;}
             <div class="form-group">
               <label>Location</label>
               <input type="text" id="event-location" placeholder="e.g., Main Hall, Branch 1..." required>
+            </div>
+            <div class="form-group">
+              <label>Which Branch?</label>
+              <select id="event-branch">
+                <option value="">🌍 All Branches (global event)</option>
+              </select>
+              <p style="font-size:0.78rem; color:#999; margin-top:4px;">Choose a branch to show this event only to that branch's members, or leave as "All Branches" for church-wide events.</p>
             </div>
             <div class="form-group">
               <label>Description</label>
@@ -927,6 +1000,13 @@ img{max-width:100%; display:block;}
               </div>
             </div>
             <div class="form-group">
+              <label>Limit to Branch</label>
+              <select id="messaging-branch">
+                <option value="">🌍 All Branches</option>
+              </select>
+              <div style="font-size:0.8rem; color:#999; margin-top:6px;">Narrows the audience above to just one branch's members.</div>
+            </div>
+            <div class="form-group">
               <label>Also Send To (optional) — any phone number, even non-members</label>
               <textarea id="custom-numbers" placeholder="e.g. 0712345678, 0678123456&#10;or one per line — works for anyone with a valid Tanzanian number" style="min-height:70px;"></textarea>
               <div style="font-size:0.8rem; color:#999; margin-top:6px;">Separate multiple numbers with commas or new lines. These don't need to be registered members.</div>
@@ -1065,6 +1145,156 @@ img{max-width:100%; display:block;}
     const div = document.createElement('div');
     div.textContent = str;
     return div.innerHTML;
+  }
+
+  // ---------- BRANCH MANAGEMENT ----------
+  let allBranches = [];
+
+  async function loadBranches(){
+    const listEl = document.getElementById('branches-list');
+    try {
+      const { data: branches, error } = await supabaseClient
+        .from('branches')
+        .select('*')
+        .order('name');
+      if(error) throw error;
+      allBranches = branches || [];
+
+      // Count members per branch
+      const { data: members } = await supabaseClient
+        .from('members')
+        .select('id, full_name, branch_id');
+      const counts = {};
+      (members || []).forEach(m => {
+        if(m.branch_id) counts[m.branch_id] = (counts[m.branch_id] || 0) + 1;
+      });
+
+      listEl.innerHTML = allBranches.length ? allBranches.map(b => `
+        <div style="background:#f9f9f9; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:1rem;">${escapeHTML(b.name)}</strong>
+              ${b.is_headquarters ? '<span class="badge badge-info" style="margin-left:8px;">HQ</span>' : ''}
+              ${b.is_active ? '' : '<span class="badge badge-warning" style="margin-left:8px;">Inactive</span>'}
+              <div style="font-size:0.85rem; color:#666; margin-top:4px;">
+                📍 ${escapeHTML(b.city)}${b.region ? ', ' + escapeHTML(b.region) : ''} · 👥 ${counts[b.id] || 0} member(s)
+              </div>
+              ${b.branch_pastor_name ? `<div style="font-size:0.82rem; color:#999; margin-top:2px;">Pastor: ${escapeHTML(b.branch_pastor_name)}${b.branch_pastor_phone ? ' · ' + escapeHTML(b.branch_pastor_phone) : ''}</div>` : ''}
+            </div>
+            <button type="button" class="btn btn-outline" style="padding:6px 14px; font-size:0.85rem;" onclick="toggleBranchActive('${b.id}', ${b.is_active})">
+              ${b.is_active ? 'Deactivate' : 'Reactivate'}
+            </button>
+          </div>
+        </div>
+      `).join('') : '<p style="color:#999; text-align:center;">No branches yet. Add your first one above.</p>';
+
+      renderUnassignedMembers(members || []);
+    } catch(err){
+      listEl.innerHTML = `<p style="color:var(--coral);">Couldn't load branches: ${escapeHTML(err.message)}</p>`;
+    }
+  }
+
+  function renderUnassignedMembers(members){
+    const el = document.getElementById('unassigned-members-list');
+    const unassigned = members.filter(m => !m.branch_id);
+    if(!unassigned.length){
+      el.innerHTML = '<p style="color:#999; text-align:center;">Everyone is assigned to a branch. 🎉</p>';
+      return;
+    }
+    const options = allBranches.filter(b => b.is_active)
+      .map(b => `<option value="${b.id}">${escapeHTML(b.name)}</option>`).join('');
+    el.innerHTML = unassigned.map(m => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; border-bottom:1px solid var(--line); flex-wrap:wrap;">
+        <span>${escapeHTML(m.full_name || 'Unnamed member')}</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="assign-branch-${m.id}" style="min-width:180px;">
+            <option value="">Choose branch…</option>
+            ${options}
+          </select>
+          <button type="button" class="btn btn-primary" style="padding:6px 14px; font-size:0.85rem;" onclick="assignMemberBranch('${m.id}')">Assign</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.assignMemberBranch = async function(memberId){
+    const select = document.getElementById(`assign-branch-${memberId}`);
+    const branchId = select.value;
+    if(!branchId){ alert('Please choose a branch first.'); return; }
+    try {
+      const { error } = await supabaseClient
+        .from('members')
+        .update({ branch_id: branchId })
+        .eq('id', memberId);
+      if(error) throw error;
+      await loadBranches();
+    } catch(err){
+      alert('Could not assign branch: ' + err.message);
+    }
+  };
+
+  window.toggleBranchActive = async function(branchId, currentlyActive){
+    try {
+      const { error } = await supabaseClient
+        .from('branches')
+        .update({ is_active: !currentlyActive })
+        .eq('id', branchId);
+      if(error) throw error;
+      await loadBranches();
+    } catch(err){
+      alert('Could not update branch: ' + err.message);
+    }
+  };
+
+  /** Fills a <select> with active branches. Keeps whatever first
+   *  "global/all" option the markup already has. */
+  async function populateBranchSelect(selectId){
+    const select = document.getElementById(selectId);
+    if(!select) return;
+    if(!allBranches.length){
+      const { data } = await supabaseClient
+        .from('branches').select('*').eq('is_active', true).order('name');
+      allBranches = data || [];
+    }
+    const firstOption = select.querySelector('option')?.outerHTML || '';
+    select.innerHTML = firstOption + allBranches
+      .filter(b => b.is_active)
+      .map(b => `<option value="${b.id}">${escapeHTML(b.name)}</option>`)
+      .join('');
+  }
+
+  function initBranchForm(){
+    const form = document.getElementById('branch-form');
+    if(!form) return;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('branch-status');
+      const payload = {
+        name: document.getElementById('branch-name').value.trim(),
+        city: document.getElementById('branch-city').value.trim(),
+        region: document.getElementById('branch-region').value.trim() || null,
+        country: document.getElementById('branch-country').value.trim() || 'Tanzania',
+        branch_pastor_name: document.getElementById('branch-pastor-name').value.trim() || null,
+        branch_pastor_phone: document.getElementById('branch-pastor-phone').value.trim() || null,
+        is_headquarters: document.getElementById('branch-is-hq').checked,
+        is_active: true
+      };
+      try {
+        status.textContent = 'Saving...';
+        const { error } = await supabaseClient.from('branches').insert([payload]);
+        if(error) throw error;
+        status.innerHTML = '<span style="color:var(--leaf); font-weight:600;">✓ Branch added!</span>';
+        form.reset();
+        document.getElementById('branch-country').value = 'Tanzania';
+        await loadBranches();
+        setTimeout(()=>{ status.textContent=''; }, 3000);
+      } catch(err){
+        const msg = err.message.includes('branches_city_unique')
+          ? 'A branch already exists for that city.'
+          : err.message;
+        status.innerHTML = `<span style="color:var(--coral);">Error: ${escapeHTML(msg)}</span>`;
+      }
+    });
   }
 
   // ---------- AUDIENCE TARGETING (Messaging & Notifications) ----------
@@ -1238,6 +1468,9 @@ img{max-width:100%; display:block;}
     }
     if (tabName === 'bible-college') {
       loadBibleCollegeCandidates();
+    }
+    if (tabName === 'branches') {
+      loadBranches();
     }
 
     // Close sidebar on mobile
@@ -2130,7 +2363,8 @@ img{max-width:100%; display:block;}
             event_time: time,
             location,
             description,
-            flyer_url: flyerUrl
+            flyer_url: flyerUrl,
+            branch_id: document.getElementById('event-branch').value || null
           }]);
         
         if(error) throw error;
@@ -2416,7 +2650,16 @@ img{max-width:100%; display:block;}
 
       try {
         status.textContent = 'Finding recipients...';
-        const recipients = await getMembersByAudience(audience);
+        let recipients = await getMembersByAudience(audience);
+
+        const notifBranch = document.getElementById('notification-branch')?.value || '';
+        if(notifBranch && recipients.length){
+          const { data: branchMembers } = await supabaseClient
+            .from('members').select('id').eq('branch_id', notifBranch);
+          const allowed = new Set((branchMembers || []).map(m => m.id));
+          recipients = recipients.filter(m => allowed.has(m.id));
+        }
+
         if(!recipients.length){
           status.innerHTML = '<span style="color:var(--coral);">No members match that audience.</span>';
           return;
@@ -2428,7 +2671,8 @@ img{max-width:100%; display:block;}
           notification_type: 'message',
           title,
           message,
-          action_url: 'dashboard.html'
+          action_url: 'dashboard.html',
+          branch_id: notifBranch || null
         }));
         const { error } = await supabaseClient.from('notifications').insert(notifs);
         if(error) throw error;
@@ -2507,6 +2751,15 @@ img{max-width:100%; display:block;}
           recipientMembers = await getMembersByAudience(recipients);
         }
 
+        // Narrow to one branch if the admin picked one
+        const branchLimit = document.getElementById('messaging-branch')?.value || '';
+        if(branchLimit && recipientMembers.length){
+          const { data: branchMembers } = await supabaseClient
+            .from('members').select('id').eq('branch_id', branchLimit);
+          const allowed = new Set((branchMembers || []).map(m => m.id));
+          recipientMembers = recipientMembers.filter(m => allowed.has(m.id));
+        }
+
         if(!recipientMembers.length && !customNumbers.length){
           status.innerHTML = '<span style="color:var(--coral);">No members match that audience, and no custom numbers were entered.</span>';
           return;
@@ -2570,7 +2823,9 @@ img{max-width:100%; display:block;}
         charCount.textContent = '0';
         loadMessageHistory();
 
-        setTimeout(() => { status.textContent = ''; }, 6000);
+        if(!logError){
+          setTimeout(() => { status.textContent = ''; }, 6000);
+        }
       } catch(err) {
         status.innerHTML = `<span style="color:var(--coral);">Error: ${err.message}</span>`;
       }
@@ -3077,6 +3332,10 @@ img{max-width:100%; display:block;}
       console.log('✓ Event Management tab initialized');
       
       initMessagingTab();
+      initBranchForm();
+      populateBranchSelect('event-branch');
+      populateBranchSelect('notification-branch');
+      populateBranchSelect('messaging-branch');
       initAdminNotifyForm();
       console.log('✓ Messaging tab initialized');
       

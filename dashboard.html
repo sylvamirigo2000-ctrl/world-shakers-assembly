@@ -1311,16 +1311,26 @@ async function loadDashLatestVideo(){
   }
 }
 
+// Set at startup from the logged-in member's profile.
+let MY_BRANCH_ID = null;
+
 async function loadDashUpcomingEvent(){
   const statEl = document.getElementById('stat-upcoming-event');
   const panelEl = document.getElementById('dash-event-panel');
 
   try{
     const today = new Date().toISOString().split('T')[0];
-    const { data, error } = await supabaseClient
+    // Show global events (branch_id is null) plus this member's own branch.
+    let query = supabaseClient
       .from('events')
       .select('*')
-      .gte('event_date', today)
+      .gte('event_date', today);
+
+    query = MY_BRANCH_ID
+      ? query.or(`branch_id.is.null,branch_id.eq.${MY_BRANCH_ID}`)
+      : query.is('branch_id', null);
+
+    const { data, error } = await query
       .order('event_date')
       .limit(1);
 
@@ -1554,6 +1564,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if(loadingEl) loadingEl.innerHTML = '<p style="text-align:center; color:var(--coral);">We could not load your profile. Please try logging in again.</p>';
     return;
   }
+
+  MY_BRANCH_ID = member.branch_id || null;
 
   renderWelcome(member);
   renderAccountHeader(member);
