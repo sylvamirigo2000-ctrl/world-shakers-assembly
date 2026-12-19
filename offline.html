@@ -4,28 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#12213E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Offline — World Shakers Assembly</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#FBF7F0;color:#12213E;font-family:Arial,sans-serif;text-align:center}
-    main{max-width:440px}img{width:100px;height:100px;object-fit:contain;margin:0 auto 20px}h1{font-size:1.8rem;margin:0 0 12px}p{line-height:1.6;color:#4d5667}a{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:30px;background:#12213E;color:white;text-decoration:none;font-weight:bold}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#FBF7F0;color:#12213E;font-family:Arial,sans-serif;text-align:center}
+    main{width:min(100%,440px);padding:30px 22px;border-radius:22px;background:#fff;box-shadow:0 12px 36px rgba(18,33,62,.10)}
+    img{width:112px;height:112px;object-fit:contain;margin:0 auto 20px}
+    h1{font-size:1.7rem;line-height:1.2;margin:0 0 12px}
+    p{line-height:1.65;color:#566071;margin:0}
+    .hint{margin-top:14px;font-size:.9rem}
+    button{display:inline-block;margin-top:22px;padding:13px 24px;border:0;border-radius:30px;background:#12213E;color:#fff;font-size:1rem;font-weight:700}
   </style>
-
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#12213E">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="WSA">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-
 </head>
 <body>
   <main>
-    <img src="./icons/icon-192.png" alt="WSA logo">
+    <img src="./icons/icon-192.png" alt="World Shakers Assembly logo">
     <h1>You are currently offline</h1>
-    <p>Some WSA pages and services need an internet connection. Please reconnect and try again.</p>
-    <a href="./index.html">Try again</a>
+    <p>World Shakers Assembly needs an internet connection to load live pages, sign in, and retrieve church information.</p>
+    <p class="hint">Your account and church records remain safe. Reconnect to the internet, then try again.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
   </main>
-<script src="./wsa-pwa.js"></script>
 </body>
 </html>
