@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12213E">
+  <title>Offline — World Shakers Assembly</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#FBF7F0;color:#12213E;font-family:Arial,sans-serif;text-align:center}
+    main{max-width:440px}img{width:100px;height:100px;object-fit:contain;margin:0 auto 20px}h1{font-size:1.8rem;margin:0 0 12px}p{line-height:1.6;color:#4d5667}a{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:30px;background:#12213E;color:white;text-decoration:none;font-weight:bold}
+  </style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#12213E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WSA">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+</head>
+<body>
+  <main>
+    <img src="./icons/icon-192.png" alt="WSA logo">
+    <h1>You are currently offline</h1>
+    <p>Some WSA pages and services need an internet connection. Please reconnect and try again.</p>
+    <a href="./index.html">Try again</a>
+  </main>
+<script src="./wsa-pwa.js"></script>
+</body>
+</html>
