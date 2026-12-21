@@ -243,6 +243,28 @@ form{display:flex; flex-direction:column; gap:16px;}
   .dash-topbar{padding:16px 20px;}
 }
 
+
+/* WSA accessibility repair: strengthen member sidebar text contrast. */
+.dash-sidebar .dash-nav a,
+.dash-sidebar .dash-nav a:visited,
+.dash-sidebar .leaders-group summary,
+.dash-sidebar .dash-logout a {
+  color: #F7F4EC !important;
+  opacity: 1 !important;
+}
+.dash-sidebar .dash-nav a.soon {
+  color: #E5E7EB !important;
+  opacity: .88 !important;
+}
+.dash-sidebar .dash-nav-group-label {
+  color: #D7C9AE !important;
+  opacity: 1 !important;
+}
+.dash-sidebar .dash-nav a:hover,
+.dash-sidebar .leaders-group summary:hover {
+  color: #FFFFFF !important;
+}
+
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -699,5 +721,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 </script>
 <script src="./wsa-pwa.js"></script>
+<script src="./wsa-member-notifications.js"></script>
 </body>
 </html>
