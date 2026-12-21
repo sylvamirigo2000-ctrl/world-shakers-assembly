@@ -1443,7 +1443,7 @@ img{max-width:100%; display:block;}
   }
 
   function initTabNavigation(){
-    const navTabs = document.querySelectorAll('.nav-tab');
+    const navTabs = document.querySelectorAll('.nav-tab[data-tab]');
     navTabs.forEach(tab => {
       tab.addEventListener('click', (e) => {
         e.preventDefault();
