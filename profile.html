@@ -272,7 +272,7 @@ form{display:flex; flex-direction:column; gap:16px;}
       <a href="give.html"><span class="ic">💛</span> Give</a>
       <a href="feedback.html"><span class="ic">💬</span> Feedback</a>
       <a href="prayer-requests.html"><span class="ic">🙏</span> Prayer Requests</a>
-      <a href="#" class="soon"><span class="ic">⚙️</span> Settings</a>
+      <a href="notification-center.html"><span class="ic">🔔</span> Notification Settings</a>
       <a href="admin.html" id="admin-nav-link" style="display:none;"><span class="ic">🛠️</span> Admin Panel</a>
     </nav>
     <div class="dash-logout">
@@ -697,6 +697,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 </script>
+<script src="./wsa-push.js"></script>
+<script src="./wsa-member-notifications.js"></script>
 <script src="./wsa-pwa.js"></script>
 </body>
 </html>
