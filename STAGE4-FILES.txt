@@ -1,0 +1,9 @@
+Stage 4 files:
+- stage4_push_notifications.sql
+- notification-center.html
+- wsa-push.js
+- updated sw.js (cache v4 + push handlers)
+- supabase/functions/wsa-send-push/index.ts
+- README-STAGE4-PUSH.txt
+
+Existing Stage 1-3 assets and pages are preserved.

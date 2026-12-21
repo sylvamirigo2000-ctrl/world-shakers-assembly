@@ -4,7 +4,7 @@
    remain network-only. Authenticated/member information is never placed in Cache Storage.
 */
 const WSA_CACHE_PREFIX = "wsa-static-";
-const WSA_CACHE_NAME = "wsa-static-v3";
+const WSA_CACHE_NAME = "wsa-static-v4";
 const WSA_OFFLINE_PAGE = new URL("./offline.html", self.registration.scope).href;
 
 const WSA_PRECACHE = [
@@ -19,6 +19,8 @@ const WSA_PRECACHE = [
   "./wsa-pwa.js",
   "./wsa-auth.js",
   "./wsa-notifications.js",
+  "./wsa-push.js",
+  "./notification-center.html",
   "./hero-bg-giants.jpg",
   "./hero-bg-bible-college.jpg"
 ];
@@ -103,4 +105,36 @@ self.addEventListener("fetch", (event) => {
       }
     })());
   }
+});
+
+
+// Stage 4: receive real Web Push messages. Payloads contain only short, non-sensitive text.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data ? event.data.text() : "You have a new WSA update." }; }
+  const title = data.title || "World Shakers Assembly";
+  const options = {
+    body: data.body || "You have a new church update.",
+    icon: "./icons/icon-192.png",
+    badge: "./icons/icon-192.png",
+    tag: data.tag || "wsa-notification",
+    data: { url: data.url || "./dashboard.html" },
+    renotify: false
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "./dashboard.html", self.registration.scope).href;
+  event.waitUntil((async () => {
+    const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.registration.scope) && "focus" in client) {
+        await client.focus();
+        if ("navigate" in client && client.url !== target) await client.navigate(target);
+        return;
+      }
+    }
+    if (clients.openWindow) await clients.openWindow(target);
+  })());
 });
