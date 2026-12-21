@@ -454,26 +454,15 @@ form{display:flex; flex-direction:column; gap:16px;}
 }
 
 
-/* WSA accessibility repair: strengthen member sidebar text contrast. */
-.dash-sidebar .dash-nav a,
-.dash-sidebar .dash-nav a:visited,
-.dash-sidebar .leaders-group summary,
-.dash-sidebar .dash-logout a {
-  color: #F7F4EC !important;
-  opacity: 1 !important;
-}
-.dash-sidebar .dash-nav a.soon {
-  color: #E5E7EB !important;
-  opacity: .88 !important;
-}
-.dash-sidebar .dash-nav-group-label {
-  color: #D7C9AE !important;
-  opacity: 1 !important;
-}
-.dash-sidebar .dash-nav a:hover,
-.dash-sidebar .leaders-group summary:hover {
-  color: #FFFFFF !important;
-}
+/* WSA ACCESSIBILITY REPAIR: high-contrast member navigation */
+.dash-sidebar{background:#FBF7F0 !important;color:#12213E !important;border-right:1px solid rgba(18,33,62,.16);opacity:1 !important;}
+.dash-sidebar .brand,.dash-sidebar .brand-text,.dash-nav-group-label{color:#12213E !important;opacity:1 !important;}
+.dash-nav-group-label{font-weight:700 !important;}
+.dash-nav a,.leaders-group summary,.dash-logout a{color:#12213E !important;opacity:1 !important;font-weight:650 !important;}
+.dash-nav a:hover,.leaders-group summary:hover{background:rgba(18,33,62,.09) !important;color:#0B1730 !important;}
+.dash-nav a.active{background:linear-gradient(90deg,#F0A93D,#E8613F) !important;color:#0B1730 !important;}
+.dash-nav a.soon{opacity:.85 !important;color:#33415C !important;}
+.dash-sidebar .brand .brand-text small{color:#8A5A00 !important;opacity:1 !important;}
 
 </style>
 
@@ -1637,7 +1626,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 </script>
-<script src="./wsa-pwa.js"></script>
+<script src="./wsa-push.js"></script>
 <script src="./wsa-member-notifications.js"></script>
+<script src="./wsa-pwa.js"></script>
 </body>
 </html>
